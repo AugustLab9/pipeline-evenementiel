@@ -5,7 +5,7 @@
 
 ## Rôle(s)
 
-Worker, CI & Ops
+CI & Ops
 
 ## Ce que j'ai livré
 
