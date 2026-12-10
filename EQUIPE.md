@@ -8,7 +8,7 @@
 |---|---|---|
 | @LOGIN_API | API | <nom prénom> |
 | @AugustLab9 | Worker, CI & Ops | Augustin Labernardière |
-| @LOGIN_INFRA | Plateforme | <nom prénom> |
+| @Massala17 | Plateforme | Raphael Massard |
 
 <!--
 Règles :
