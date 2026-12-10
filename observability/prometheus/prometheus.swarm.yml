@@ -8,4 +8,19 @@ scrape_configs:
     static_configs:
       - targets: ["localhost:9090"]
 
-  # TODO(ops): mêmes jobs que prometheus.yml, mais avec les noms tasks.api et tasks.worker
+
+  # API : dns_sd_configs (type A) découvre chaque replica (docker compose --scale ou Swarm)
+  - job_name: api
+    metrics_path: /metrics
+    dns_sd_configs:
+      - names: ["tasks.api"]
+        type: A
+        port: 8000
+
+  # Worker : serveur de métriques prometheus_client sur :9100
+  - job_name: worker
+    metrics_path: /metrics
+    dns_sd_configs:
+      - names: ["tasks.worker"]
+        type: A
+        port: 9100
