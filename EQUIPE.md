@@ -7,9 +7,9 @@
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
 | @LOGIN_API | API | <nom prénom> |
-| @LOGIN_WORKER | Worker | <nom prénom> |
+| @adszewc7 | Worker | Adrien Szewc |
 | @AugustLab9 | CI & Ops | Augustin Labernardière |
-| @LOGIN_INFRA | Plateforme | <nom prénom> |
+| @Massala17 | Plateforme | Raphael Massard |
 
 <!--
 Règles :

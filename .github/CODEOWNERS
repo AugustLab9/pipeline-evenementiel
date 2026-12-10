@@ -6,18 +6,18 @@
 /api/                    @LOGIN_API
 
 # Rôle 2 — Worker
-/worker/                 @LOGIN_WORKER
+/worker/                 @adszewc7
 
 # Rôle 3 — Plateforme
-/infra/                  @LOGIN_INFRA
-/compose.yml             @LOGIN_INFRA
-/stack.yml               @LOGIN_INFRA
+/infra/                  @Massala17
+/compose.yml             @Massala17
+/stack.yml               @Massala17
 
 # Rôle 4 — CI & Ops
 /.github/workflows/      @AugustLab9
 /observability/          @AugustLab9
 
 # Fichiers communs : toute l'équipe
-/docs/                   @LOGIN_API @LOGIN_WORKER @LOGIN_INFRA @AugustLab9
-/tests/                  @LOGIN_API @LOGIN_WORKER @LOGIN_INFRA @AugustLab9
-/RENDU.md                @LOGIN_API @LOGIN_WORKER @LOGIN_INFRA @AugustLab9
+/docs/                   @LOGIN_API @adszewc7 @Massala17 @AugustLab9
+/tests/                  @LOGIN_API @adszewc7 @Massala17 @AugustLab9
+/RENDU.md                @LOGIN_API @adszewc7 @Massala17 @AugustLab9
