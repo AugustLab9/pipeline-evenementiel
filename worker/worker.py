@@ -24,8 +24,9 @@ SECRETS_DIR = os.environ.get("SECRETS_DIR", "/run/secrets")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s worker %(levelname)s %(message)s")
 log = logging.getLogger("worker")
 
-# TODO(worker): déclarer les métriques du contrat : Counters `jobs_processed_total`
-#   et `jobs_failed_total`, Histogram `job_processing_seconds`.
+JOBS_PROCESSED = Counter("jobs_processed_total", "Jobs traités avec succès")
+JOBS_FAILED = Counter("jobs_failed_total", "Jobs en échec")
+PROCESSING_SECONDS = Histogram("job_processing_seconds", "Durée de traitement d'un job")
 
 
 class PermanentError(Exception):
@@ -75,24 +76,54 @@ def compute_stats(data):
     }
 
 
+def save_result(table, job, status, **attributes):
+    """Écrit le résultat d'un job dans DynamoDB."""
+    item = {
+        "job_id": job["job_id"],
+        "status": status,
+        "filename": job.get("filename") or job["key"].rsplit("/", 1)[-1],
+        "processed_at": datetime.now(UTC).isoformat(),
+        **attributes,
+    }
+    if "submitted_at" in job:
+        item["submitted_at"] = job["submitted_at"]
+    table.put_item(Item=item)
+
+
 def process(body, s3, table):
     """Traite un message SQS. Lève PermanentError si le job ne pourra jamais réussir."""
-    # TODO(worker): décoder le JSON du message (contrat), lire l'objet S3 (bucket, key),
-    #   calculer compute_stats et écrire l'item complet status=DONE (+ filename, processed_at).
-    #   Fichier absent (NoSuchKey) => lever PermanentError. JSON invalide => laisser l'exception
-    #   remonter : le message sera retenté puis partira en DLQ (maxReceiveCount=3).
-    raise NotImplementedError("TODO(worker): process()")
+    job = json.loads(body)
+    try:
+        response = s3.get_object(Bucket=job["bucket"], Key=job["key"])
+    except s3.exceptions.NoSuchKey as exc:
+        raise PermanentError(f"fichier introuvable : {job['key']}") from exc
+    stats = compute_stats(response["Body"].read())
+    save_result(table, job, "DONE", **stats)
 
 
 def handle(message, sqs, queue_url, s3, table):
     """Traite un message et décide de son sort : supprimé, FAILED, ou retenté (→ DLQ)."""
     receipt = message["ReceiptHandle"]
-    # TODO(worker): appeler process() en mesurant sa durée (PROCESSING_SECONDS) puis :
-    #   - succès          => delete_message + JOBS_PROCESSED ;
-    #   - PermanentError  => item status=FAILED avec "error", delete_message, JOBS_FAILED ;
-    #   - autre exception => change_message_visibility(VisibilityTimeout=0) pour un retry
-    #                        immédiat (la redrive policy l'enverra en DLQ), JOBS_FAILED.
-    #   Le worker ne doit JAMAIS planter à cause d'un message.
+    try:
+        try:
+            with PROCESSING_SECONDS.time():
+                process(message["Body"], s3, table)
+            counter = JOBS_PROCESSED
+        except PermanentError as exc:
+            log.warning("échec définitif : %s", exc)
+            save_result(table, json.loads(message["Body"]), "FAILED", error=str(exc))
+            counter = JOBS_FAILED
+        sqs.delete_message(QueueUrl=queue_url, ReceiptHandle=receipt)
+        counter.inc()
+    except Exception as exc:  # noqa: BLE001
+        log.warning("message en erreur, nouvel essai : %s", exc)
+        JOBS_FAILED.inc()
+        try:
+            sqs.change_message_visibility(
+                QueueUrl=queue_url, ReceiptHandle=receipt, VisibilityTimeout=0
+            )
+        except Exception as retry_exc:  # noqa: BLE001
+            log.warning("remise en file impossible : %s", retry_exc)
 
 
 def get_queue_url(sqs):
@@ -115,9 +146,18 @@ def main():
     queue_url = get_queue_url(sqs)
     log.info("en écoute sur %s, métriques sur :%d", queue_url, METRICS_PORT)
     while running:
-        # TODO(worker): long polling SQS (receive_message, WaitTimeSeconds=10,
-        #   MaxNumberOfMessages=5) puis handle() pour chaque message reçu.
-        time.sleep(1)
+        try:
+            response = sqs.receive_message(
+                QueueUrl=queue_url, MaxNumberOfMessages=5, WaitTimeSeconds=10
+            )
+        except Exception as exc:  # noqa: BLE001
+            log.warning("lecture de la queue impossible : %s", exc)
+            time.sleep(2)
+            continue
+        for message in response.get("Messages", []):
+            if not running:
+                break
+            handle(message, sqs, queue_url, s3, table)
     log.info("arrêt propre")
 
 
