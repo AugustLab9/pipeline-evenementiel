@@ -6,7 +6,7 @@
 
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
-| @LOGIN_API | API | <nom prénom> |
+| @X-Space-X | API | Esteban Pinel |
 | @adszewc7 | Worker | Adrien Szewc |
 | @AugustLab9 | CI & Ops | Augustin Labernardière |
 | @Massala17 | Plateforme | Raphael Massard |
