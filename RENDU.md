@@ -44,19 +44,19 @@
 
 > …
 
-## 3. Rôle Plateforme — @…
+## 3. Rôle Plateforme — @Massala17
 
 **Q1.** Pourquoi le worker n'est-il **pas** sur le réseau `front` ? Quel risque concret cela évite-t-il ?
 
-> …
+> Le worker ne fait que consommer la queue SQS : aucun client n’a besoin de le joindre. Sur `front`, un conteneur exposé compromis pourrait atteindre son port de métriques (9100) ou l’attaquer directement. En le laissant sur `back` seul, on réduit la surface d’attaque : seuls l’API et Prometheus font le pont entre les deux réseaux, et Floci (les données) n’est joignable que depuis `back`.
 
 **Q2.** Named volume ou bind mount : lequel avez-vous utilisé pour quoi, et pourquoi ?
 
-> …
+> Named volumes (`floci-data`, `prometheus-data`, `grafana-data`) pour les données : gérés par Docker, ils survivent à `docker compose down` et ne dépendent pas de l’arborescence de l’hôte. Bind mounts en lecture seule (`:ro`) pour les fichiers de configuration versionnés (`prometheus.yml`, provisioning Grafana, `init-aws.sh`) : le conteneur voit exactement le fichier du dépôt. En Swarm, ces bind mounts deviennent des `configs`.
 
 **Q3.** Pourquoi `docker stack deploy` a-t-il besoin d'une registry, alors que `docker compose` non ?
 
-> …
+> `docker compose` construit et lance l’image sur la même machine : elle est déjà présente localement. `docker stack deploy` ignore `build:` et ce sont les nœuds du Swarm qui démarrent les tâches : chacun doit télécharger l’image, qui doit donc être dans une registry accessible à tous (ici `localhost:5000`, en production GHCR).
 
 **Q4.** Les Docker secrets n'existent qu'en mode Swarm. Où se trouve le secret dans le conteneur, et en quoi est-ce mieux qu'une variable d'environnement ?
 
