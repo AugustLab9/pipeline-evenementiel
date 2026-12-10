@@ -30,19 +30,19 @@
 
 **Q1.** Que se passe-t-il si le worker plante **entre** `receive_message` et `delete_message` ? Le fichier est-il perdu ? Peut-il être traité deux fois ?
 
-> …
+> Le fichier n'est pas perdu, car SQS garde le message et le redonne à un worker un peu plus tard. Il peut être traité deux fois, mais le résultat reste le même.
 
 **Q2.** Quelle différence faites-vous entre une erreur « définitive » (→ `FAILED`) et une erreur « passagère » (→ retry puis DLQ) ? Donnez un exemple de chaque.
 
-> …
+> Une erreur est définitive quand réessayer ne sert à rien, par exemple si le fichier n'existe pas. Elle est passagère quand ça peut marcher plus tard, par exemple si DynamoDB ne répond plus. Après trois échecs, le message part dans la DLQ.
 
 **Q3.** Pourquoi un long polling (`WaitTimeSeconds=10`) plutôt qu'une boucle `receive_message` + `sleep(1)` ?
 
-> …
+> Avec le long polling, le worker attend un message au lieu de demander à SQS chaque seconde. Il fait donc moins d'appels inutiles et réagit plus vite.
 
 **Q4.** Avec 2 replicas du worker en Swarm, comment SQS évite-t-il qu'un même message soit traité par les deux en même temps ? Montrez-le avec une requête PromQL.
 
-> …
+> Quand un worker prend un message, SQS le cache à l'autre pendant le traitement. Cette requête montre combien de fichiers chaque worker a traités : `sum by (instance) (increase(jobs_processed_total{job="worker"}[5m]))'
 
 ## 3. Rôle Plateforme — @Massala17
 
