@@ -44,19 +44,19 @@
 
 > Quand un worker prend un message, SQS le cache à l'autre pendant le traitement. Cette requête montre combien de fichiers chaque worker a traités : `sum by (instance) (increase(jobs_processed_total{job="worker"}[5m]))'
 
-## 3. Rôle Plateforme — @…
+## 3. Rôle Plateforme — @Massala17
 
 **Q1.** Pourquoi le worker n'est-il **pas** sur le réseau `front` ? Quel risque concret cela évite-t-il ?
 
-> Pour qu'une image avec une faille grave n'arrive jamais dans la registry. Une fois poussée, n'importe qui peut la télécharger et Swarm peut la déployer. En scannant avant, la CI bloque le problème à la source. C'est ce qui nous est arrivé : Trivy a bloqué l'image de l'API qui avait 2 failles CRITIQUES dans le paquet linux-libc-dev. On l'a corrigée avec un build multi-stage sur une image slim avant qu'elle soit publiée.
+> Le worker ne fait que consommer la queue SQS : aucun client n’a besoin de le joindre. Sur `front`, un conteneur exposé compromis pourrait atteindre son port de métriques (9100) ou l’attaquer directement. En le laissant sur `back` seul, on réduit la surface d’attaque : seuls l’API et Prometheus font le pont entre les deux réseaux, et Floci (les données) n’est joignable que depuis `back`.
 
 **Q2.** Named volume ou bind mount : lequel avez-vous utilisé pour quoi, et pourquoi ?
 
-> Pour GitHub, un job sauté compte comme réussi. Si lint ou les tests échouent, e2e est sauté, donc si on exigeait seulement e2e, la PR pourrait être mergée alors que la CI est cassée. ci-ok tourne toujours grâce à if: always(), il regarde le résultat de tous les jobs et échoue si un seul a échoué. Ça fait aussi un seul check à exiger au lieu de toute la liste.
+> Named volumes (`floci-data`, `prometheus-data`, `grafana-data`) pour les données : gérés par Docker, ils survivent à `docker compose down` et ne dépendent pas de l’arborescence de l’hôte. Bind mounts en lecture seule (`:ro`) pour les fichiers de configuration versionnés (`prometheus.yml`, provisioning Grafana, `init-aws.sh`) : le conteneur voit exactement le fichier du dépôt. En Swarm, ces bind mounts deviennent des `configs`.
 
 **Q3.** Pourquoi `docker stack deploy` a-t-il besoin d'une registry, alors que `docker compose` non ?
 
-> En Swarm, le nom api renvoie une seule adresse virtuelle qui répartit les requêtes entre les replicas. Prometheus tomberait à chaque fois sur un replica au hasard et les métriques seraient mélangées. tasks.api renvoie l'adresse de chaque replica, donc Prometheus surveille chaque replica séparément.
+> `docker compose` construit et lance l’image sur la même machine : elle est déjà présente localement. `docker stack deploy` ignore `build:` et ce sont les nœuds du Swarm qui démarrent les tâches : chacun doit télécharger l’image, qui doit donc être dans une registry accessible à tous (ici `localhost:5000`, en production GHCR).
 
 **Q4.** Les Docker secrets n'existent qu'en mode Swarm. Où se trouve le secret dans le conteneur, et en quoi est-ce mieux qu'une variable d'environnement ?
 
@@ -66,15 +66,15 @@
 
 **Q1.** Pourquoi scanner l'image **avant** de la pousser sur GHCR, et pas après ?
 
-> …
+> Pour qu'une image avec une faille grave n'arrive jamais dans la registry. Une fois poussée, n'importe qui peut la télécharger et Swarm peut la déployer. En scannant avant, la CI bloque le problème à la source. C'est ce qui nous est arrivé : Trivy a bloqué l'image de l'API qui avait 2 failles CRITIQUES dans le paquet linux-libc-dev. On l'a corrigée avec un build multi-stage sur une image slim avant qu'elle soit publiée.
 
 **Q2.** Pourquoi la protection de `main` exige-t-elle le job `ci-ok` plutôt que directement `e2e` ? (Indice : que vaut un job *sauté* pour GitHub ?)
 
-> …
+>Pour GitHub, un job sauté compte comme réussi. Si lint ou les tests échouent, e2e est sauté, donc si on exigeait seulement e2e, la PR pourrait être mergée alors que la CI est cassée. ci-ok tourne toujours grâce à if: always(), il regarde le résultat de tous les jobs et échoue si un seul a échoué. Ça fait aussi un seul check à exiger au lieu de toute la liste.
 
 **Q3.** Pourquoi Prometheus utilise-t-il `tasks.api` en Swarm et pas `api` ?
 
-> …
+>En Swarm, le nom api renvoie une seule adresse virtuelle qui répartit les requêtes entre les replicas. Prometheus tomberait à chaque fois sur un replica au hasard et les métriques seraient mélangées. tasks.api renvoie l'adresse de chaque replica, donc Prometheus surveille chaque replica séparément.
 
 **Q4.** Collez une capture (ou la requête PromQL) du panel Grafana le plus utile pendant `./scripts/load.sh`, et expliquez ce qu'il montre.
 
