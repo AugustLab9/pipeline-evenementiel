@@ -6,7 +6,7 @@
 /api/                    @LOGIN_API
 
 # Rôle 2 — Worker
-/worker/                 @AugustLab9
+/worker/                 @adszewc7
 
 # Rôle 3 — Plateforme
 /infra/                  @Massala17
@@ -18,6 +18,6 @@
 /observability/          @AugustLab9
 
 # Fichiers communs : toute l'équipe
-/docs/                   @LOGIN_API @AugustLab9 @Massala17 @AugustLab9
-/tests/                  @LOGIN_API @AugustLab9 @Massala17 @AugustLab9
-/RENDU.md                @LOGIN_API @AugustLab9 @Massala17 @AugustLab9
+/docs/                   @LOGIN_API @adszewc7 @Massala17 @AugustLab9
+/tests/                  @LOGIN_API @adszewc7 @Massala17 @AugustLab9
+/RENDU.md                @LOGIN_API @adszewc7 @Massala17 @AugustLab9
