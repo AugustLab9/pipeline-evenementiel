@@ -66,15 +66,15 @@
 
 **Q1.** Pourquoi scanner l'image **avant** de la pousser sur GHCR, et pas après ?
 
-> …
+> Pour qu'une image avec une faille grave n'arrive jamais dans la registry. Une fois poussée, n'importe qui peut la télécharger et Swarm peut la déployer. En scannant avant, la CI bloque le problème à la source. C'est ce qui nous est arrivé : Trivy a bloqué l'image de l'API qui avait 2 failles CRITIQUES dans le paquet linux-libc-dev. On l'a corrigée avec un build multi-stage sur une image slim avant qu'elle soit publiée.
 
 **Q2.** Pourquoi la protection de `main` exige-t-elle le job `ci-ok` plutôt que directement `e2e` ? (Indice : que vaut un job *sauté* pour GitHub ?)
 
-> …
+>Pour GitHub, un job sauté compte comme réussi. Si lint ou les tests échouent, e2e est sauté, donc si on exigeait seulement e2e, la PR pourrait être mergée alors que la CI est cassée. ci-ok tourne toujours grâce à if: always(), il regarde le résultat de tous les jobs et échoue si un seul a échoué. Ça fait aussi un seul check à exiger au lieu de toute la liste.
 
 **Q3.** Pourquoi Prometheus utilise-t-il `tasks.api` en Swarm et pas `api` ?
 
-> …
+>En Swarm, le nom api renvoie une seule adresse virtuelle qui répartit les requêtes entre les replicas. Prometheus tomberait à chaque fois sur un replica au hasard et les métriques seraient mélangées. tasks.api renvoie l'adresse de chaque replica, donc Prometheus surveille chaque replica séparément.
 
 **Q4.** Collez une capture (ou la requête PromQL) du panel Grafana le plus utile pendant `./scripts/load.sh`, et expliquez ce qu'il montre.
 
