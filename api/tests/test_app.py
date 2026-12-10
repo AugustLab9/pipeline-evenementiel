@@ -32,8 +32,7 @@ def client():
 
 
 def upload(client, content=b"hello world\n", name="hello.txt"):
-    return client.post("/upload", data={"file": (io.BytesIO(content), name)},
-                       content_type="multipart/form-data")
+    return client.post("/upload", data={"file": (io.BytesIO(content), name)}, content_type="multipart/form-data")
 
 
 def test_healthz_ok(client):
