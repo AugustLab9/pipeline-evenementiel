@@ -92,7 +92,7 @@ jobs:
           name: image-${{ matrix.component }}
           path: /tmp
       - name: Trivy, rapport SARIF (non bloquant)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           input: /tmp/${{ matrix.component }}.tar
           format: sarif
@@ -106,7 +106,7 @@ jobs:
           sarif_file: trivy-${{ matrix.component }}.sarif
           category: trivy-${{ matrix.component }}
       - name: Trivy bloquant (CRITICAL corrigeables)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           input: /tmp/${{ matrix.component }}.tar
           format: table
