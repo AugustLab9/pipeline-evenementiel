@@ -26,7 +26,7 @@
 
 > Avant le multi-stage, l'image faisait 302 Mo, et après 264 Mo, soit environ 38 Mo de moins. Ce qui a disparu, c'est tout ce qui sert seulement à construire l'image : le cache de pip et les fichiers temporaires du build. La taille baisse peu parce que l'essentiel est resté : la base Python (environ 130 Mo) et les librairies comme boto3 (61 Mo), dont l'API a besoin pour tourner.
 
-## 2. Rôle Worker — @…
+## 2. Rôle Worker — @adszewc7
 
 **Q1.** Que se passe-t-il si le worker plante **entre** `receive_message` et `delete_message` ? Le fichier est-il perdu ? Peut-il être traité deux fois ?
 
@@ -42,7 +42,9 @@
 
 **Q4.** Avec 2 replicas du worker en Swarm, comment SQS évite-t-il qu'un même message soit traité par les deux en même temps ? Montrez-le avec une requête PromQL.
 
-> Quand un worker prend un message, SQS le cache à l'autre pendant le traitement. Cette requête montre combien de fichiers chaque worker a traités : `sum by (instance) (increase(jobs_processed_total{job="worker"}[5m]))'
+> Quand un worker prend un message, SQS le cache à l'autre pendant le traitement. Cette requête montre combien de fichiers chaque worker a traités : `sum by (instance) (increase(jobs_processed_total{job="worker"}[5m]))
+
+> Les captures Prometheus (tableau et graphique) sont dans le dossier `docs/` : `prometheus-workers-table.png` et `prometheus-workers-graph.png`.
 
 ## 3. Rôle Plateforme — @Massala17
 
