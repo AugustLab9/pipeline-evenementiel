@@ -47,7 +47,9 @@ services:
     user: "10001"
     cap_drop: [ALL]
     read_only: true
-    tmpfs: [/tmp]
+    volumes:
+      - type: tmpfs
+        target: /tmp
     deploy:
       replicas: 2
       update_config: {parallelism: 1, delay: 10s, order: start-first, failure_action: rollback, monitor: 30s}
@@ -63,7 +65,9 @@ services:
     user: "10001"
     cap_drop: [ALL]
     read_only: true
-    tmpfs: [/tmp]
+    volumes:
+      - type: tmpfs
+        target: /tmp
     deploy:
       replicas: 2
       update_config: {parallelism: 1, delay: 10s, order: start-first, failure_action: rollback, monitor: 30s}
