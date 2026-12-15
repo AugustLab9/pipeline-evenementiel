@@ -100,7 +100,11 @@
 
 **E4.** Si vous deviez passer de 1 à 3 nœuds Swarm, que faudrait-il changer (registry, volumes, Floci…) ?
 
-> …
+> Avec 3 nœuds, trois choses changent :
+> - **Registry** : `localhost:5000` ne marche plus, car chaque nœud verrait sa propre registry locale (vide). Les images doivent être dans une registry joignable par tous les nœuds (GHCR, ou une registry exposée sur le réseau), sinon les tâches replanifiées sur un autre nœud échouent avec « No such image ».
+> - **Volumes** : un named volume est local à un nœud. `floci-data`, `prometheus-data` et `grafana-data` perdraient leurs données si la tâche était replanifiée ailleurs. Il faut soit un placement contraint (`placement.constraints` sur un nœud précis), soit un stockage partagé (NFS ou plugin de volume).
+> - **Floci** : il ne tourne qu'en 1 réplica avec ses données sur disque, donc c'est un point unique de défaillance et il doit rester sur le même nœud que son volume. L'`init` reste un job exécuté une seule fois. En vrai AWS, Floci serait remplacé par S3/SQS/DynamoDB managés, ce qui supprime ce problème.
+> - Ce qui ne change pas : le réseau overlay relie les nœuds, donc `api` et `worker` joignent toujours `floci` par son nom, et le routing mesh rend l'API joignable sur n'importe quel nœud. Les réplicas d'`api` et de `worker` peuvent se répartir sur les 3 nœuds.
 
 ## 6. Post-mortem d'incident (séquence 4)
 
