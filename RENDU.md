@@ -80,7 +80,11 @@
 
 **Q4.** Collez une capture (ou la requête PromQL) du panel Grafana le plus utile pendant `./scripts/load.sh`, et expliquez ce qu'il montre.
 
-> …
+> <img width="2077" height="1241" alt="image" src="https://github.com/user-attachments/assets/4d38c74c-229f-488c-aa37-fd36aa14629d" />
+> Pendant ./scripts/load.sh, le panel le plus utile est « Jobs traites / echoues par replica », requête :
+> `sum by (instance) (rate(jobs_processed_total[1m]))`
+> Il affiche une courbe par replica du worker. Pendant le test, les 2 courbes, 10.0.1.3 et 10.0.1.4, montent en même temps à environ 0,45 job par seconde chacune : SQS répartit bien les messages entre les 2 workers. Au total 51 fichiers envoyés, 51 traités, 0 échec, avec une latence p95 d'environ 100 ms.
+
 
 ## 5. Questions d'équipe
 
