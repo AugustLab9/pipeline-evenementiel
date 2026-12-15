@@ -28,6 +28,27 @@ CI & Ops
 | #11 | Raf en Infra dans EQUIPE.md et propriétaire de /infra/ dans CODEOWNERS, Closes #1 présent |
 | #? | API d'Esteban : check.sh api 10/10, Dockerfile multi-stage non-root |
 | #? | Stack Swarm de Raf : secrets, user 10001, cap_drop ALL, 2 replicas, rollback automatique |
+| #11 | Raf en Plateforme dans EQUIPE.md et propriétaire de /infra/ dans CODEOWNERS, Closes #1 présent |
+| #12 | Adrien en Worker dans EQUIPE.md et CODEOWNERS, plus aucun placeholder sur sa ligne |
+| #14 | Worker : calcul des stats, statut DONE et FAILED, erreurs définitives vs passagères, tests verts |
+| #15 | Init AWS idempotente : bucket uploads, queue jobs, DLQ avec maxReceiveCount 3, table results |
+| #16 | Esteban en API dans EQUIPE.md et CODEOWNERS, plus aucun @LOGIN_ sur main |
+| #18 | Dockerfile worker : multi-stage, image slim, user non-root, healthcheck sur :9100 |
+| #20 | Compose : réseaux front et back, worker uniquement sur back, volumes nommés, durcissement |
+| #22 | API : routes upload, status, healthz, metrics, check.sh api 10/10, image multi-stage non-root |
+| #24 | Stack Swarm : secrets, user 10001, cap_drop ALL, 2 replicas, update start-first et rollback |
+| #26 | Réponses Worker du RENDU : visibilité SQS, DLQ, long polling |
+| #28 | Réponses Plateforme du RENDU : séparation des réseaux front et back |
+| #37 | tmpfs pour api et worker en Swarm, nécessaire avec read_only |
+| #39 | Réponses API du RENDU : 202 Accepted, ordre S3 puis DynamoDB puis SQS |
+| #42 | Réponse Plateforme sur les secrets et validation du contrat |
+| #45 | E1 : commandes et sorties du rolling update et du rollback |
+| #46 | Réponses Worker du RENDU, format des réponses |
+| #48 | Validation du contrat pour le rôle Worker, seule sa case cochée |
+| #53 | Fiche de Raf complète : PR, reviews, difficulté |
+| #56 | E4 : passage à 3 nœuds, registry et volumes |
+| #59 | Validation du contrat pour le rôle API, seule sa case cochée |
+| #61 | Restauration de la réponse E4 qui avait été écrasée |
 
 ## Une difficulté rencontrée et comment je l'ai résolue
 
