@@ -1,6 +1,6 @@
 {
   "uid": "pipeline",
-  "title": "Pipeline événementiel",
+  "title": "Pipeline evenementiel",
   "tags": [
     "pipeline"
   ],
@@ -16,7 +16,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Uploads reçus (total)",
+      "title": "Uploads recus (total)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -63,7 +63,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Jobs traités (DONE)",
+      "title": "Jobs traites (DONE)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -110,7 +110,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Jobs en échec",
+      "title": "Jobs en echec",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -204,7 +204,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Débit d'uploads",
+      "title": "Debit d'uploads",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -245,7 +245,7 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Requêtes HTTP par code",
+      "title": "Requetes HTTP par code",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -286,7 +286,7 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Jobs traités / échoués par replica",
+      "title": "Jobs traites / echoues par replica",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -386,7 +386,7 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Taille des fichiers déposés (p95)",
+      "title": "Taille des fichiers deposes (p95)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
