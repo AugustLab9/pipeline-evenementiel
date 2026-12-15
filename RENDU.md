@@ -84,7 +84,9 @@
 
 **E1.** Décrivez le rolling update de l'API (version affichée par `/healthz` avant/après) et le rollback sur l'image cassée : commandes, durée, y a-t-il eu une coupure ?
 
-> …
+> **Rolling update 1.0.0 → 1.1.0.** J'ai construit l'image avec `docker build --build-arg APP_VERSION=1.1.0 -t localhost:5000/pipeline-api:1.1.0 api/`, je l'ai poussée dans la registry (`docker push`), puis j'ai lancé `docker service update --image localhost:5000/pipeline-api:1.1.0 pipeline_api`. `/healthz` affichait `1.0.0` avant et `1.1.0` après. La commande a duré 53 s : Swarm remplace un replica à la fois et surveille chaque nouveau pendant 30 s. Pendant ce temps, une boucle `curl` sur `/healthz` (2 requêtes par seconde) a fait 179 requêtes, toutes en HTTP 200 : il n'y a eu aucune coupure. Pendant environ 17 s, les deux versions ont répondu en alternance, puis seulement `1.1.0`.
+>
+> **Rollback.** J'ai déployé une image volontairement cassée (`1.2.0-broken`, dont le `CMD` quitte tout de suite en erreur) avec `docker service update --image localhost:5000/pipeline-api:1.2.0-broken pipeline_api`. Swarm a vu le nouveau conteneur échouer, a annulé la mise à jour tout seul (`rollback: update rolled back due to failure or early termination of task`) et est revenu à `1.1.0` (état `rollback_completed`). Durée : 31 s. Pendant ce temps, 125 requêtes sur `/healthz` : toutes en HTTP 200 et toutes en version `1.1.0`, donc aucune coupure. L'ancien conteneur restait en service tant que le nouveau n'était pas prêt (`order: start-first`).
 
 **E2.** Quelle modification du contrat (`docs/CONTRAT.md`) avez-vous dû négocier entre rôles ? Lien vers l'issue ou la PR.
 
