@@ -62,7 +62,7 @@
 
 **Q4.** Les Docker secrets n'existent qu'en mode Swarm. Où se trouve le secret dans le conteneur, et en quoi est-ce mieux qu'une variable d'environnement ?
 
-> …
+> Le secret est monté comme un fichier dans `/run/secrets/<nom>`, sur un système de fichiers en mémoire (tmpfs), et seuls les conteneurs du service qui l’a déclaré le voient. Preuve sur notre stack : `docker exec … ls -l /run/secrets` liste `aws_access_key_id` et `aws_secret_access_key` (`-r--r--r--`, 4 octets). Une variable d’environnement est plus exposée : elle apparaît dans `docker inspect`, dans `/proc/<pid>/environ`, dans les dumps de crash et les logs, et se transmet aux processus enfants. Le secret n’est jamais écrit dans l’image, et le Swarm le stocke chiffré dans son registre interne (Raft). Limite constatée : les fichiers sont en `0444`, donc lisibles par tous les utilisateurs du conteneur ; on pourrait restreindre avec `mode` et `uid` dans `stack.yml`.
 
 ## 4. Rôle CI & Ops — @…
 
